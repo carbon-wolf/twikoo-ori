@@ -1,13 +1,13 @@
 {
   "name": "twikoo-vercel",
-  "version": "1.6.45",
+  "version": "1.6.45-dev",
   "description": "A simple comment system.",
   "author": "imaegoo <hello@imaegoo.com> (https://github.com/imaegoo)",
   "license": "MIT",
   "main": "api/index.js",
   "repository": {
     "type": "git",
-    "url": "https://github.com/twikoojs/twikoo.git"
+    "url": "https://github.com/carbon-wolf/twikoo-ori.git"
   },
   "homepage": "https://twikoo.js.org",
   "dependencies": {
