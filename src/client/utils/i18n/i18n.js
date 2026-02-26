@@ -1272,6 +1272,24 @@ export default {
     'コメントはありません',
     '아직 댓글이 없습니다.'
   ],
+  COMMENTS_SORT_HOT: [
+    '最热',
+    '最熱',
+    '最熱門',
+    'Hot',
+    'Hot',
+    '人気コメント',
+    '가장 인기 있는'
+  ],
+  COMMENTS_SORT_NEWEST: [
+    '最新',
+    '最新',
+    '最新',
+    'Newest',
+    'Newest',
+    '最新',
+    '최신의'
+  ],
   COMMENT_EXPAND: [
     '展开',
     '展開',

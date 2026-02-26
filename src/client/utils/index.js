@@ -63,6 +63,12 @@ const getRecentCommentsApi = async (tcb, options) => {
   }
   return result.result.data
 }
+const getCommentsApi = async (tcb, options = {}) => {
+  const payload = { ...options }
+  payload.url = payload.url || getUrl(payload.path)
+  const result = await call(tcb, 'COMMENT_GET', payload)
+  return result.result
+}
 
 /**
  * 替换 UA 中的 Windows NT 版本号以兼容识别 Windows 11
@@ -201,6 +207,7 @@ export {
   initMarkedOwo,
   getCommentsCountApi,
   getRecentCommentsApi,
+  getCommentsApi,
   getUserAgent,
   getUrl,
   getHref,

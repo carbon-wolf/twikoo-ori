@@ -7,7 +7,15 @@
           <span>{{ count }}</span>
           <span>{{ t('COMMENTS_COUNT_SUFFIX') }}</span>
         </span>
-        <span>
+        <span class="tk-comments-toolbar">
+          <span class="tk-comments-sort">
+            <button class="tk-sort-btn" :class="{ __active: sortBy === 'like' }" @click="onSortChange('like')">
+              {{ t('COMMENTS_SORT_HOT') }}
+            </button>
+            <button class="tk-sort-btn" :class="{ __active: sortBy === 'created' }" @click="onSortChange('created')">
+              {{ t('COMMENTS_SORT_NEWEST') }}
+            </button>
+          </span>
           <span class="tk-icon __comments" v-if="!loading && !loadingMore" v-html="iconRefresh" @click="refresh"
             ></span><span class="tk-icon __comments" v-if="showAdminEntry" v-html="iconSetting" @click="openAdmin"
             ></span>
@@ -39,6 +47,12 @@ import iconSetting from '@fortawesome/fontawesome-free/svgs/solid/cog.svg'
 import iconRefresh from '@fortawesome/fontawesome-free/svgs/solid/sync.svg'
 import Vue from 'vue'
 
+function normalizeSortBy (sortBy) {
+  if (sortBy === 'created' || sortBy === 'newest') return 'created'
+  if (sortBy === 'like' || sortBy === 'hot') return 'like'
+  return 'like'
+}
+
 export default {
   components: {
     TkSubmit,
@@ -48,11 +62,13 @@ export default {
     showAdminEntry: Boolean
   },
   data () {
+    const sortBy = normalizeSortBy(this.$twikoo && this.$twikoo.sortBy)
     return {
       loading: true,
       loadingMore: false,
       errorMessage: '',
       config: {},
+      sortBy,
       comments: [],
       showExpand: true,
       count: 0,
@@ -73,22 +89,34 @@ export default {
     async initComments () {
       this.loading = true
       const url = getUrl(this.$twikoo.path)
-      await this.getComments({ url })
+      await this.getComments({ url, sortBy: this.sortBy })
       this.loading = false
     },
     refresh () {
       this.comments = []
       this.initComments()
     },
+    onSortChange (sortBy) {
+      if (this.sortBy === sortBy || this.loading || this.loadingMore) return
+      this.sortBy = sortBy
+      this.comments = []
+      this.showExpand = true
+      this.initComments()
+    },
     async onExpand () {
       if (this.loadingMore) return
       this.loadingMore = true
       const url = getUrl(this.$twikoo.path)
-      const before = this.comments
-        .filter((item) => !item.top)
-        .map((item) => item.created)
-        .sort((a, b) => a - b)[0] // 最小值
-      await this.getComments({ url, before })
+      if (this.sortBy === 'like') {
+        const offset = this.comments.filter((item) => !item.top).length
+        await this.getComments({ url, sortBy: this.sortBy, offset })
+      } else {
+        const before = this.comments
+          .filter((item) => !item.top)
+          .map((item) => item.created)
+          .sort((a, b) => a - b)[0]
+        await this.getComments({ url, sortBy: this.sortBy, before })
+      }
       this.loadingMore = false
     },
     onCommentLoaded () {
@@ -98,7 +126,8 @@ export default {
       try {
         const comments = await call(this.$tcb, 'COMMENT_GET', event)
         if (comments && comments.result && comments.result.data) {
-          this.comments = event.before ? this.comments.concat(comments.result.data) : comments.result.data
+          const append = event.before || ((parseInt(event.offset) || 0) > 0)
+          this.comments = append ? this.comments.concat(comments.result.data) : comments.result.data
           this.showExpand = comments.result.more
           this.count = comments.result.count || this.comments.length || 0
           this.$nextTick(this.onCommentLoaded)
@@ -148,6 +177,29 @@ export default {
 .tk-comments-error {
   font-size: 0.75em;
   color: #ff0000;
+}
+.tk-comments-toolbar {
+  display: inline-flex;
+  align-items: center;
+}
+.tk-comments-sort {
+  display: inline-flex;
+  margin-right: 0.5em;
+  border: 1px solid rgba(128, 128, 128, 0.31);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.tk-sort-btn {
+  border: 0;
+  background: transparent;
+  color: #909399;
+  line-height: 1;
+  padding: 0.2em 0.5em;
+  cursor: pointer;
+}
+.tk-sort-btn.__active {
+  color: #409eff;
+  background: rgba(64, 158, 255, 0.08);
 }
 .tk-icon.__comments {
   display: inline-flex;

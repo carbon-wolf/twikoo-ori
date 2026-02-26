@@ -77,6 +77,30 @@ twikoo.getRecentComments({
 });
 ```
 
+## Get comments
+
+Get comments of a page (includes `like` count for each comment).
+
+### Version
+
+`>= next`
+
+### Example
+
+``` js
+twikoo.getComments({
+  envId: 'Environment ID',
+  // region: 'ap-guangzhou',
+  url: '/2020/10/post-1.html', // or pass path and let Twikoo resolve it
+  sortBy: 'like', // 'like' | 'created' (also supports 'hot' | 'newest')
+  offset: 0
+}).then(function (res) {
+  console.log(res)
+  // res.data is comment list, each comment includes:
+  // * like: like count
+  // * liked: whether current user liked
+})
+```
 ## On Twikoo loaded
 
 Callback function after Twikoo is successfully mounted. <br> It will not be triggered in case of environment ID error, network exception, mount failure, etc.

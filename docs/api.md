@@ -82,6 +82,30 @@ twikoo.getRecentComments({
 });
 ```
 
+## Get comments
+
+获取指定页面评论（每条评论包含 `like` 点赞数）。
+
+### Version
+
+`>= next`
+
+### Example
+
+``` js
+twikoo.getComments({
+  envId: '您的环境id',
+  // region: 'ap-guangzhou',
+  url: '/2020/10/post-1.html',
+  sortBy: 'like', // 'like' | 'created'（也兼容 'hot' | 'newest'）
+  offset: 0
+}).then(function (res) {
+  console.log(res)
+  // res.data 为评论列表，每条评论包含：
+  // * like: 点赞数
+  // * liked: 当前用户是否已点赞
+})
+```
 ## On Twikoo loaded
 
 Twikoo 成功挂载后的回调函数。<br>

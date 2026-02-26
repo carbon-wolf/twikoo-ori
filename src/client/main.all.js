@@ -1,7 +1,7 @@
 import { version } from './version'
 import { install } from './utils/tcb'
 import { render } from './view'
-import { setLanguage, isUrl, getCommentsCountApi, getRecentCommentsApi } from './utils'
+import { setLanguage, isUrl, getCommentsApi, getCommentsCountApi, getRecentCommentsApi } from './utils'
 import cloudbase from '@cloudbase/js-sdk/app'
 import '@cloudbase/js-sdk/auth'
 import '@cloudbase/js-sdk/functions'
@@ -27,10 +27,16 @@ async function getRecentComments (options = {}) {
   return await getRecentCommentsApi(tcb, options)
 }
 
+async function getComments (options = {}) {
+  const tcb = isUrl(options.envId) ? null : await initTcb(options)
+  return await getCommentsApi(tcb, options)
+}
+
 export default init
 export {
   version,
   init,
+  getComments,
   getCommentsCount,
   getRecentComments
 }

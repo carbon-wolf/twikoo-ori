@@ -268,6 +268,8 @@ async function commentGet (event) {
     const uid = event.accessToken
     const isAdminUser = isAdmin(event.accessToken)
     const limit = parseInt(config.COMMENT_PAGE_SIZE) || 8
+    const sortByLike = event.sortBy === 'like'
+    const offset = Math.max(parseInt(event.offset) || 0, 0)
     let more = false
     let condition
     let query
@@ -281,34 +283,48 @@ async function commentGet (event) {
     const count = await db
       .collection('comment')
       .countDocuments(query)
-    // 读取主楼
-    if (event.before) {
+    if (!sortByLike && event.before) {
       condition.created = { $lt: event.before }
     }
     // 不包含置顶
     condition.top = { $ne: true }
     query = getCommentQuery({ condition, uid, isAdminUser })
-    let main = await db
-      .collection('comment')
-      .find(query)
-      .sort({ created: -1 })
-      // 流式分页，通过多读 1 条的方式，确认是否还有更多评论
-      .limit(limit + 1)
-      .toArray()
-    if (main.length > limit) {
+
+    let main = []
+    if (sortByLike) {
+      const allMain = await db
+        .collection('comment')
+        .find(query)
+        .sort({ created: -1 })
+        .toArray()
+      allMain.sort((a, b) => {
+        const likeA = a.like ? a.like.length : 0
+        const likeB = b.like ? b.like.length : 0
+        return likeB - likeA || b.created - a.created
+      })
+      more = allMain.length > offset + limit
+      main = allMain.slice(offset, offset + limit)
+    } else {
+      main = await db
+        .collection('comment')
+        .find(query)
+        .sort({ created: -1 })
+        .limit(limit + 1)
+        .toArray()
+      if (main.length > limit) {
       // 还有更多评论
-      more = true
+        more = true
       // 删除多读的 1 条
-      main.splice(limit, 1)
+        main.splice(limit, 1)
+      }
     }
-    let top = []
-    if (!config.TOP_DISABLED && !event.before) {
-      // 查询置顶评论
+
+    if (!config.TOP_DISABLED && ((sortByLike && offset === 0) || (!sortByLike && !event.before))) {
       query = {
         ...condition,
         top: true
       }
-      top = await db
+      const top = await db
         .collection('comment')
         .find(query)
         .sort({ created: -1 })
@@ -319,6 +335,7 @@ async function commentGet (event) {
         ...main
       ]
     }
+
     condition = {
       rid: { $in: main.map((item) => item._id.toString()) }
     }
